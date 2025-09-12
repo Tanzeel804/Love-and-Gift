@@ -12,6 +12,8 @@
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"
     />
+    <!-- Add Typed.js library -->
+    <script src="https://cdn.jsdelivr.net/npm/typed.js@2.0.12"></script>
     <style>
       * {
         margin: 0;
@@ -56,6 +58,7 @@
         font-size: 1.5rem;
         margin-bottom: 30px;
         line-height: 1.6;
+        min-height: 80px; /* Ensure consistent height for typewriter effect */
       }
 
       .flirt-message {
@@ -147,14 +150,14 @@
       }
 
       .slider {
-        -webkit-appearance: none;
+        -webkit-appearance: none; /* For Chrome, Safari */
+        appearance: none; /* For Firefox, Edge, and other modern browsers */
         width: 100%;
         height: 15px;
         border-radius: 10px;
         background: linear-gradient(to right, #ffe6f2, #ff66a3);
         outline: none;
       }
-
       .slider::-webkit-slider-thumb {
         -webkit-appearance: none;
         appearance: none;
@@ -266,6 +269,7 @@
       .heart {
         color: #ff4d4d;
         animation: heartbeat 1.5s infinite;
+        display: inline-block;
       }
 
       @keyframes heartbeat {
@@ -351,6 +355,26 @@
         }
       }
 
+      /* Typewriter cursor styling */
+      .typed-cursor {
+        font-size: 1.5rem;
+        color: #ff66a3;
+        opacity: 1;
+        animation: typedjsBlink 0.7s infinite;
+      }
+
+      @keyframes typedjsBlink {
+        0% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0;
+        }
+        100% {
+          opacity: 1;
+        }
+      }
+
       /* Responsive design */
       @media (max-width: 600px) {
         h1 {
@@ -383,13 +407,7 @@
     <div class="container">
       <div id="step1" class="step">
         <h1>I love you today and every day <span class="heart">❤️</span></h1>
-        <p class="message">
-          You mean the world to me 🌍 and I wanted to create something special
-          to show how much I care 💖
-        </p>
-        <p class="message">
-          Will you interact with my little love experience? ✨
-        </p>
+        <p class="message" id="step1-message"></p>
         <button class="btn" onclick="showStep(2)">Yes, I'd love to! 💕</button>
 
         <!-- Small floating emojis -->
@@ -439,10 +457,7 @@
 
       <div id="step3" class="step hidden">
         <h2>Thanks! Love you! <span class="heart">🎉</span></h2>
-        <p class="message">
-          I have some surprise gifts for you 🎀 Click on each one to open them!
-          🎁
-        </p>
+        <p class="message" id="step3-message"></p>
         <div class="gift-container">
           <div class="gift-item">
             <div class="gift-box" onclick="openGift(0)">🎁</div>
@@ -476,6 +491,7 @@
 
       <div id="step4" class="step hidden">
         <h2>How much do you love me? 💞</h2>
+        <p class="message" id="step4-message"></p>
         <div class="slider-container">
           <input
             type="range"
@@ -511,7 +527,9 @@
       </div>
 
       <div id="finalStep" class="step hidden">
-        <h1>You're Amazing! <span class="heart">❤️🎉</span></h1>
+        <h1 id="finalStep-heading">
+          You're Amazing! <span class="heart">❤️🎉</span>
+        </h1>
 
         <div id="flirtMessages">
           <!-- Flirting messages will be added here by JavaScript -->
@@ -554,6 +572,9 @@
       const giftLabels = ["A Sweet Kiss", "A Warm Hug", "Delicious Chocolate"];
       let openedGifts = [false, false, false];
 
+      // Typed.js instances
+      let typedInstances = [];
+
       // Flirting messages array
       const flirtMessages = [
         "Every day with you is a blessing! 🌈",
@@ -573,11 +594,95 @@
         "I love you to the moon and back! 🌙",
       ];
 
-      // Initialize the page with animations
+      // Text sequences for typewriter effect
+      const textSequences = {
+        step1: [
+          "You mean the world to me 🌍 and I wanted to create something special to show how much I care 💖",
+          "Will you interact with my little love experience? ✨",
+        ],
+        step3: [
+          "I have some surprise gifts for you 🎀 Click on each one to open them! 🎁",
+          "I've prepared these special gifts just for you! 💝",
+        ],
+        step4: [
+          "How much do you love me? Slide to show me! 💞",
+          "Let me know how much you care with this slider! 💘",
+        ],
+        finalStep: ["You're Amazing! ❤️🎉", "You're My Everything! 💖🌟"],
+      };
+
+      // Initialize the page with animations and typewriter effects
       window.onload = function () {
         createHearts();
         createFloatingHearts();
+        initializeTypewriters();
       };
+
+      // Initialize all typewriter effects
+      function initializeTypewriters() {
+        // Clear any existing instances
+        typedInstances.forEach((instance) => {
+          if (instance) instance.destroy();
+        });
+        typedInstances = [];
+
+        // Step 1 typewriter
+        if (document.getElementById("step1-message")) {
+          const typed1 = new Typed("#step1-message", {
+            strings: textSequences.step1,
+            typeSpeed: 50,
+            backSpeed: 30,
+            backDelay: 2000,
+            startDelay: 500,
+            loop: true,
+            showCursor: true,
+            cursorChar: "|",
+          });
+          typedInstances.push(typed1);
+        }
+
+        // Step 3 typewriter (will be initialized when step is shown)
+        // Step 4 typewriter (will be initialized when step is shown)
+
+        // Final step heading typewriter
+        if (document.getElementById("finalStep-heading")) {
+          const typedFinal = new Typed("#finalStep-heading", {
+            strings: textSequences.finalStep,
+            typeSpeed: 70,
+            backSpeed: 40,
+            backDelay: 2000,
+            startDelay: 500,
+            loop: true,
+            showCursor: true,
+            cursorChar: "|",
+          });
+          typedInstances.push(typedFinal);
+        }
+      }
+
+      // Initialize typewriter for a specific step when shown
+      function initializeStepTypewriter(stepId, elementId, textArray) {
+        // Check if element exists and step is visible
+        const element = document.getElementById(elementId);
+        if (
+          element &&
+          !document.getElementById(stepId).classList.contains("hidden")
+        ) {
+          const typed = new Typed(`#${elementId}`, {
+            strings: textArray,
+            typeSpeed: 50,
+            backSpeed: 30,
+            backDelay: 2000,
+            startDelay: 500,
+            loop: true,
+            showCursor: true,
+            cursorChar: "|",
+          });
+          typedInstances.push(typed);
+          return typed;
+        }
+        return null;
+      }
 
       // Show specific step
       function showStep(stepNumber) {
@@ -585,15 +690,25 @@
         document.getElementById(`step${stepNumber}`).classList.remove("hidden");
         currentStep = stepNumber;
 
-        // Add animations when steps change
-        if (stepNumber === 3) {
-          createHearts();
-        } else if (stepNumber === 5) {
-          showFlirtMessages();
-          createConfetti();
-          createBalloons();
-          createHearts();
-        }
+        // Initialize typewriters for the step being shown
+        setTimeout(() => {
+          if (stepNumber === 3) {
+            initializeStepTypewriter(
+              "step3",
+              "step3-message",
+              textSequences.step3
+            );
+            createHearts();
+          } else if (stepNumber === 4) {
+            initializeStepTypewriter(
+              "step4",
+              "step4-message",
+              textSequences.step4
+            );
+          } else if (stepNumber === 5) {
+            showFinalStep();
+          }
+        }, 100);
       }
 
       // Handle yes button click
@@ -700,14 +815,14 @@
 
       // Show final step
       function showFinalStep() {
-        document.getElementById(`step${currentStep}`).classList.add("hidden"); // hide current
-        document.getElementById("finalStep").classList.remove("hidden"); // show final
-        currentStep = "finalStep"; // update currentStep (string is fine)
+        document.getElementById(`step${currentStep}`).classList.add("hidden");
+        document.getElementById("finalStep").classList.remove("hidden");
+        currentStep = "finalStep";
 
-        showFlirtMessages(); // start showing flirting messages
-        createConfetti(); // add confetti
-        createBalloons(); // add balloons
-        createHearts(); // add hearts
+        showFlirtMessages();
+        createConfetti();
+        createBalloons();
+        createHearts();
       }
 
       // Show flirting messages in sequence
@@ -734,6 +849,12 @@
 
       // Restart the experience
       function restartExperience() {
+        // Destroy all typed instances
+        typedInstances.forEach((instance) => {
+          if (instance) instance.destroy();
+        });
+        typedInstances = [];
+
         // Reset all states
         openedGifts = [false, false, false];
 
@@ -750,8 +871,18 @@
           "I love you this much: 0% 💕";
         document.getElementById("proceedBtn").classList.add("hidden");
 
+        // Clear flirt messages
+        document.getElementById("flirtMessages").innerHTML = "";
+
         // Go back to first step
-        showStep(1);
+        document.querySelectorAll(".step").forEach((step) => {
+          step.classList.add("hidden");
+        });
+        document.getElementById("step1").classList.remove("hidden");
+        currentStep = 1;
+
+        // Reinitialize typewriters
+        setTimeout(initializeTypewriters, 100);
       }
 
       // Animation functions
